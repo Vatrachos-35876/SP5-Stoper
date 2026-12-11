@@ -4,6 +4,7 @@ import 'bootstrap/dist/css/bootstrap.css';
 function App() {
   const [seconds, setSeconds] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
+  const [laps, setLaps] = useState([]);
 
   // Odliczanie co sekundę; interwał czyszczony przy zatrzymaniu i odmontowaniu
   useEffect(() => {
@@ -27,6 +28,14 @@ function App() {
   function handleReset() {
     setIsRunning(false);
     setSeconds(0);
+    setLaps([]);
+    console.log([]);
+  }
+
+  function handleLap() {
+    const newLaps = [...laps, seconds];
+    setLaps(newLaps);
+    console.log(newLaps);
   }
 
   return (
@@ -44,7 +53,18 @@ function App() {
         <button type="button" className="btn btn-secondary" onClick={handleReset}>
           Reset
         </button>
+        <button type="button" className="btn btn-info" onClick={handleLap} disabled={!isRunning}>
+          Okrążenie
+        </button>
       </div>
+
+      <ol className="list-group list-group-numbered mt-3 w-25">
+        {laps.map((lapSeconds, index) => (
+          <li key={index} className="list-group-item">
+            {lapSeconds} s
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }
