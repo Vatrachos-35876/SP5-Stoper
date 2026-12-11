@@ -1,10 +1,27 @@
 import { useEffect, useState } from 'react';
 import 'bootstrap/dist/css/bootstrap.css';
 
+const STORAGE_KEY = 'stopwatch';
+
+// Odczyt zapisu z localStorage (wykonywany raz, przed pierwszym renderowaniem)
+function readSavedState() {
+  const savedState = JSON.parse(localStorage.getItem(STORAGE_KEY));
+  if (savedState) {
+    console.log(`Przywrócono: ${savedState.seconds} s, okrążeń: ${savedState.laps.length}`);
+  }
+  return savedState;
+}
+
+const savedState = readSavedState();
+
+function saveState(seconds, laps) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ seconds, laps }));
+}
+
 function App() {
-  const [seconds, setSeconds] = useState(0);
+  const [seconds, setSeconds] = useState(savedState ? savedState.seconds : 0);
   const [isRunning, setIsRunning] = useState(false);
-  const [laps, setLaps] = useState([]);
+  const [laps, setLaps] = useState(savedState ? savedState.laps : []);
 
   // Odliczanie co sekundę; interwał czyszczony przy zatrzymaniu i odmontowaniu
   useEffect(() => {
@@ -23,6 +40,7 @@ function App() {
 
   function handleStop() {
     setIsRunning(false);
+    saveState(seconds, laps);
   }
 
   function handleReset() {
@@ -30,12 +48,22 @@ function App() {
     setSeconds(0);
     setLaps([]);
     console.log([]);
+    saveState(0, []);
   }
 
   function handleLap() {
     const newLaps = [...laps, seconds];
     setLaps(newLaps);
     console.log(newLaps);
+    saveState(seconds, newLaps);
+  }
+
+  function handleClearMemory() {
+    localStorage.removeItem(STORAGE_KEY);
+    setIsRunning(false);
+    setSeconds(0);
+    setLaps([]);
+    console.log('Pamięć wyczyszczona');
   }
 
   return (
@@ -55,6 +83,12 @@ function App() {
         </button>
         <button type="button" className="btn btn-info" onClick={handleLap} disabled={!isRunning}>
           Okrążenie
+        </button>
+      </div>
+
+      <div className="mt-2">
+        <button type="button" className="btn btn-outline-danger" onClick={handleClearMemory}>
+          Wyczyść pamięć
         </button>
       </div>
 
